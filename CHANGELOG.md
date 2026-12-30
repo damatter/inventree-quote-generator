@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-12-30
+
+- Show the newest quotes first in the list again. The order was not fixed, so with more
+  than 30 quotes one could show up on two pages and another on none.
+
 ## 0.4.0 - 2026-12-30
 
 - Support InvenTree 1.8 as well as 1.3.

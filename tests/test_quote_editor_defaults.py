@@ -58,3 +58,11 @@ def test_new_quote_submission_is_idempotent_and_preview_opens_a_new_tab():
     assert "QUOTE_SUBMISSION_SESSION_KEY" in views
     assert 'target="_blank"' in editor_template
     assert "Save and preview PDF" not in editor_template
+
+
+def test_quote_list_asks_for_newest_first_before_paging():
+    # The line count groups the query, which drops the model's own ordering.
+    views = (PACKAGE_ROOT / "views.py").read_text(encoding="utf-8")
+    body = views[views.index("def quote_list(") :]
+    order = body.index('quotes.order_by("-issue_date", "-pk")')
+    assert body.index(".annotate(") < order < body.index("Paginator(quotes, 30)")

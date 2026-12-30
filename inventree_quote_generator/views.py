@@ -117,6 +117,8 @@ def quote_list(request, plugin):
         if status_filter:
             quotes = quotes.filter(status=status_filter)
 
+        # Counting lines makes Django drop the model's own ordering, so ask for it here.
+        quotes = quotes.order_by("-issue_date", "-pk")
         page_obj = Paginator(quotes, 30).get_page(_positive_int(request.GET.get("page")) or 1)
         totals = Quote.objects.aggregate(
             total=Count("pk"),
