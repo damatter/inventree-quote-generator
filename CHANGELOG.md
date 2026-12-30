@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 - 2026-12-30
+
+- Show the newest quotes first in the list again. The order was not fixed, so with more
+  than 30 quotes one could show up on two pages and another on none.
+
+## 0.4.0 - 2026-12-30
+
+- Support InvenTree 1.8 as well as 1.3.
+- Changing the customer on a saved quote now also changes the name on the PDF and in the
+  Sage file. Both kept the previous customer before.
+- Saving a note, status or Sage field no longer reprices the lines of a saved quote. A line
+  is priced again when its part, quantity or customer changes.
+- Accept unit prices with more than two decimals, such as 0.125, and show them in full.
+  Line totals are rounded to cents, so the PDF always adds up.
+- Count the lines of a quote correctly in the list while searching.
+- Looking up a customer price now needs the same permission as editing a quote.
+
 ## 0.3.1 - 2026-10-01
 
 - Package the historical index-renaming migration and merge it with the Sage

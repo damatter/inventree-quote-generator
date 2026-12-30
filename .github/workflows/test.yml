@@ -21,6 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         database: [sqlite3, postgresql]
+        inventree: ['1.3.5', '1.8.0']
     services:
       postgres:
         image: postgres:17
@@ -36,7 +37,7 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: InvenTree 1.3.5 installation and migration histories
+      - name: InvenTree ${{ matrix.inventree }} installation and migration histories
         env:
           TEST_DATABASE: ${{ matrix.database }}
         run: |
@@ -57,5 +58,5 @@ jobs:
             -e INVENTREE_SITE_URL=http://localhost \
             -e INVENTREE_DEBUG=false \
             -e QUOTE_MIGRATION_TEST=1 \
-            -v "$PWD:/plugin-src:ro" inventree/inventree:1.3.5 \
+            -v "$PWD:/plugin-src:ro" inventree/inventree:${{ matrix.inventree }} \
             -lc 'set -e; mkdir -p /home/inventree/data; cp -R /plugin-src /tmp/plugin-build; pip install /tmp/plugin-build; cd /home/inventree/src/backend/InvenTree; python manage.py migrate --noinput; python manage.py shell < /plugin-src/tests/inventree_enable.py; python manage.py migrate --noinput; python manage.py shell < /plugin-src/tests/inventree_migrations.py'

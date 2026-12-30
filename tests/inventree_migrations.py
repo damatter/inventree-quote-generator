@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
-from plugin.registry import registry
+from plugin import registry
 
 from inventree_quote_generator.pdf import quote_document_from_model, render_quote_pdf
 from inventree_quote_generator.sage import render_sage_csv
