@@ -299,13 +299,23 @@ class QuoteLineItemForm(forms.ModelForm):
         ]
         widgets = {
             "quantity": forms.NumberInput(attrs={"min": 0, "step": "any"}),
-            "unit_price": forms.NumberInput(attrs={"min": 0, "step": "0.01"}),
+            "unit_price": forms.NumberInput(attrs={"min": 0, "step": "any"}),
             "notes": forms.Textarea(attrs={"rows": 2}),
         }
 
-    def __init__(self, *args, customer=None, quote_currency="CAD", **kwargs):
+    def __init__(
+        self,
+        *args,
+        customer=None,
+        quote_currency="CAD",
+        previous_customer_id=None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         self.customer = customer
+        self.previous_customer_id = previous_customer_id
+        self.saved_unit_price = self.instance.unit_price
+        self.saved_currency = self.instance.currency
         self.quote_currency = (quote_currency or "CAD").upper()
         selected_part = self.initial.get("part") or self.instance.part
         selected_part_id = getattr(selected_part, "pk", selected_part) or self.instance.part_id
@@ -333,6 +343,18 @@ class QuoteLineItemForm(forms.ModelForm):
             )
             self.initial.setdefault("part_search", label)
 
+    def _keeps_saved_price(self) -> bool:
+        """Return whether nothing that decides the price of a saved line changed."""
+
+        return (
+            self.instance.pk is not None
+            and not self.instance.manual_price
+            and self.saved_unit_price is not None
+            and self.customer is not None
+            and self.customer.pk == self.previous_customer_id
+            and not {"part", "quantity", "unit_price"} & set(self.changed_data)
+        )
+
     def clean_currency(self):
         return (self.cleaned_data.get("currency") or self.quote_currency).upper()
 
@@ -351,6 +373,13 @@ class QuoteLineItemForm(forms.ModelForm):
         if part and not cleaned.get("part_number"):
             cleaned["part_number"] = part.IPN
             self.instance.part_number = part.IPN
+
+        if price_mode == "auto" and self._keeps_saved_price():
+            # Saving a status or a Sage reference must not reprice a quote that the
+            # customer already has.
+            cleaned["unit_price"] = self.instance.unit_price = self.saved_unit_price
+            cleaned["currency"] = self.instance.currency = self.saved_currency
+            return cleaned
 
         if price_mode == "auto" and part and self.customer and quantity is not None:
             result = resolve_customer_price(self.customer.pk, part.pk, Decimal(quantity))

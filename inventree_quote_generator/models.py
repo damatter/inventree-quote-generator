@@ -1,6 +1,7 @@
 """Persistent quote records and line-item snapshots."""
 
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 from company.models import Company
 from django.conf import settings
@@ -172,7 +173,7 @@ class Quote(models.Model):
         for line in self.line_items.all():
             if line.quantity is None or line.unit_price is None:
                 continue
-            amount = line.quantity * line.unit_price
+            amount = line.line_total
             total = amount if total is None else total + amount
         return total
 
@@ -225,4 +226,4 @@ class QuoteLineItem(models.Model):
     def line_total(self):
         if self.quantity is None or self.unit_price is None:
             return None
-        return self.quantity * self.unit_price
+        return (self.quantity * self.unit_price).quantize(Decimal("0.01"), ROUND_HALF_UP)

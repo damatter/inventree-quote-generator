@@ -6,7 +6,7 @@ import base64
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 
 from reportlab.lib.pagesizes import letter
@@ -121,7 +121,8 @@ class QuoteDocumentLine:
     def total(self) -> Decimal | None:
         if self.quantity is None or self.unit_price is None:
             return None
-        return self.quantity * self.unit_price
+        # Whole cents, so the lines on the page always add up to the subtotal.
+        return (self.quantity * self.unit_price).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
 @dataclass(frozen=True)
@@ -172,7 +173,9 @@ def _decimal_text(value: Decimal | None) -> str:
 def _money_text(value: Decimal | None, currency: str) -> str:
     if value is None:
         return ""
-    amount = f"{value:,.2f}"
+    # Keep every decimal of a price such as 0.125, but never fewer than two.
+    exponent = Decimal(value).normalize().as_tuple().exponent
+    amount = f"{value:,.{max(2, -exponent)}f}"
     code = (currency or "").upper()
     return f"${amount}" if code in {"CAD", "USD"} else f"{code} {amount}".strip()
 

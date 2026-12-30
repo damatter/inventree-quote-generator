@@ -103,7 +103,7 @@ def quote_list(request, plugin):
             status_filter = ""
 
         quotes = Quote.objects.select_related("customer", "updated_by").annotate(
-            line_count=Count("line_items")
+            line_count=Count("line_items", distinct=True)
         )
         if query:
             quotes = quotes.filter(
@@ -211,6 +211,8 @@ def quote_editor(request, plugin, quote_id: int | None = None):
                 return redirect(f"{plugin.control_panel_url}{saved_quote_id}/edit/")
 
         if request.method == "POST":
+            # Read before validation, which already writes the new values to the quote.
+            previous_customer_id = quote.customer_id
             quote_form = QuoteForm(request.POST, instance=quote, plugin=plugin)
             customer = _requested_customer(request.POST)
             posted_currency = str(request.POST.get("currency", "CAD") or "CAD")
@@ -223,11 +225,14 @@ def quote_editor(request, plugin, quote_id: int | None = None):
                     request.POST,
                     instance=pending_quote,
                     prefix="lines",
-                    form_kwargs={"customer": customer, "quote_currency": posted_currency},
+                    form_kwargs={
+                        "customer": customer,
+                        "quote_currency": posted_currency,
+                        "previous_customer_id": previous_customer_id,
+                    },
                 )
                 if line_formset.is_valid():
                     with transaction.atomic():
-                        previous_customer_id = quote.customer_id if quote.pk else None
                         saved_quote = quote_form.save(commit=False)
                         if not saved_quote.pk:
                             saved_quote.created_by = request.user
@@ -273,7 +278,11 @@ def quote_editor(request, plugin, quote_id: int | None = None):
                     request.POST,
                     instance=quote,
                     prefix="lines",
-                    form_kwargs={"customer": customer, "quote_currency": posted_currency},
+                    form_kwargs={
+                        "customer": customer,
+                        "quote_currency": posted_currency,
+                        "previous_customer_id": previous_customer_id,
+                    },
                 )
         else:
             submission_token = uuid4().hex if quote_id is None else ""
@@ -581,7 +590,8 @@ def resolve_price_api(request):
 
     @login_required
     def authenticated_view(request):
-        _require_sales_role(request.user, "view")
+        # Only the quote editor asks for prices, so ask for the same role.
+        _require_sales_role(request.user, "change")
         from .pricing import resolve_customer_price
 
         customer_id = _positive_int(request.GET.get("customer"))

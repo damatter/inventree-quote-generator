@@ -2,8 +2,8 @@
 
 from common.models import InvenTreeSetting
 from django.utils.text import slugify
+from plugin import registry
 from plugin.models import PluginConfig
-from plugin.registry import registry
 
 for key in ("ENABLE_PLUGINS_APP", "ENABLE_PLUGINS_URL", "ENABLE_PLUGINS_INTERFACE"):
     InvenTreeSetting.set_setting(key, True)

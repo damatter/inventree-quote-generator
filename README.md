@@ -1,6 +1,6 @@
 # InvenTree Quote Generator
 
-An InvenTree 1.3.x plugin for creating polished, multi-line customer quote PDFs and sending
+An InvenTree plugin for creating polished, multi-line customer quote PDFs and sending
 accepted quotes directly to the Sage 50 Canada Bridge.
 
 The PDF layout follows the supplied DI-COR quote: logo and letterhead, date, customer,
@@ -33,10 +33,10 @@ closing paragraph, tax/F.O.B. notes, and signatory.
 
 ## Compatibility
 
-- InvenTree `1.3.2` through `1.3.x`
+- InvenTree `1.3.2` through `1.8.x`, checked on `1.3.5` and `1.8.0`
 - Python `3.11` or newer, including Python `3.14`
 - The React-based InvenTree user interface
-- `inventree-customer-pricing` `0.6.1` for automatic customer price resolution
+- `inventree-customer-pricing` `0.7.0` for automatic customer price resolution
 
 The quote plugin still works when Customer Pricing is missing or inactive. In that case,
 every line switches to manual pricing and explains why.
@@ -44,14 +44,14 @@ every line switches to manual pricing and explains why.
 ## Install
 
 [Latest release](https://github.com/damatter/inventree-quote-generator/releases/latest) ·
-[Version 0.3.1](https://github.com/damatter/inventree-quote-generator/releases/tag/0.3.1) ·
-[Changelog](https://github.com/damatter/inventree-quote-generator/blob/0.3.1/CHANGELOG.md)
+[Version 0.4.0](https://github.com/damatter/inventree-quote-generator/releases/tag/0.4.0) ·
+[Changelog](https://github.com/damatter/inventree-quote-generator/blob/0.4.0/CHANGELOG.md)
 
 In **Admin Center → Plugins → Install Plugin**, enter these values exactly:
 
 ```text
 Package Name: inventree-quote-generator
-Source URL:  git+https://github.com/damatter/inventree-quote-generator.git@0.3.1
+Source URL:  git+https://github.com/damatter/inventree-quote-generator.git@0.4.0
 Version:     (leave blank)
 ```
 
@@ -67,9 +67,9 @@ Then:
 Container installations should enable **Check Plugins on Startup** so the installed plugin
 is restored after container replacement.
 
-### Update an existing installation to 0.3.1
+### Update an existing installation to 0.4.0
 
-Version 0.3.1 reconciles the historical index-rename and Sage migration branches.
+Version 0.4.0 has no new migration. Version 0.3.1 reconciled the historical index-rename and Sage migration branches.
 Install the package on both server and worker before running migrations. Keep any
 already-applied migrations recorded; do not delete migration files or fake/unapply
 them to clear the conflict. Existing quotes, prices and Sage history are retained.
@@ -79,7 +79,7 @@ changing only the release tag at the end of **Source URL**:
 
 ```text
 Package Name: inventree-quote-generator
-Source URL:  git+https://github.com/damatter/inventree-quote-generator.git@0.3.1
+Source URL:  git+https://github.com/damatter/inventree-quote-generator.git@0.4.0
 Version:     (leave blank)
 ```
 
@@ -87,14 +87,14 @@ Confirm the installation, run the normal InvenTree update/migration step, and re
 the web server and background worker. Do not also enter a value in **Version** when the
 version is already pinned in **Source URL**.
 
-On InvenTree 1.3.x, stop the background worker before installing or updating a plugin,
+Stop the background worker before installing or updating a plugin,
 then start it after the migration and static-file step completes. This avoids the known
 multi-process plugin static-file race.
 
 For installations managed directly with `plugins.txt`, use:
 
 ```text
-inventree-quote-generator @ git+https://github.com/damatter/inventree-quote-generator.git@0.3.1
+inventree-quote-generator @ git+https://github.com/damatter/inventree-quote-generator.git@0.4.0
 ```
 
 Update by changing the tag after the final `@`, then run `invoke plugins` (or the normal
